@@ -18,9 +18,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "JPEG / PNG / WebP / GIF のみ対応しています" }, { status: 400 });
   }
 
-  const blob = await put(`thumbnails/${Date.now()}-${file.name}`, file, {
-    access: "public",
-  });
-
-  return NextResponse.json({ url: blob.url });
+  try {
+    const blob = await put(`thumbnails/${Date.now()}-${file.name}`, file, {
+      access: "public",
+    });
+    return NextResponse.json({ url: blob.url });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "アップロードに失敗しました";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
 }
